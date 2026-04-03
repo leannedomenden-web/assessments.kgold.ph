@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Gold Strengths Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C97A;
+  --gold-dim: #7A6228;
+  --ink: #0D0D0D;
+  --ink2: #161616;
+  --ink3: #202020;
+  --paper: #F0EBE0;
+  --muted: #6B6557;
+  --radius: 14px;
+  --font-d: 'Syne', sans-serif;
+  --font-b: 'DM Sans', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--ink);color:var(--paper);font-family:var(--font-b);min-height:100vh;overflow-x:hidden;}
+
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.5;}
+
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;animation:fadeUp .35s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LANDING ── */
+#s-land{align-items:center;justify-content:center;text-align:center;padding:48px 24px;position:relative;}
+.land-glow{position:absolute;inset:0;background:radial-gradient(ellipse 55% 40% at 50% 25%,rgba(201,168,76,.1) 0%,transparent 70%);pointer-events:none;}
+
+.kmark{width:60px;height:60px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 28px;font-family:var(--font-d);font-size:22px;font-weight:800;color:var(--ink);}
+.eye{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.land-h{font-family:var(--font-d);font-size:clamp(30px,7vw,50px);font-weight:800;line-height:1.05;letter-spacing:-1.5px;margin-bottom:14px;}
+.land-h span{color:var(--gold);}
+.land-sub{font-size:14px;color:var(--muted);max-width:400px;line-height:1.7;margin:0 auto 32px;}
+
+.form-wrap{display:flex;flex-direction:column;gap:10px;width:100%;max-width:360px;margin:0 auto;}
+.flabel{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;}
+.tinput{width:100%;background:var(--ink2);border:1px solid rgba(201,168,76,.18);border-radius:10px;color:var(--paper);font-family:var(--font-b);font-size:14px;padding:13px 16px;outline:none;transition:border-color .2s;}
+.tinput:focus{border-color:var(--gold);}
+.tinput::placeholder{color:rgba(107,101,87,.45);}
+select.tinput option{background:#161616;}
+
+.btn-go{width:100%;background:linear-gradient(135deg,var(--gold),#8B6B25);color:var(--ink);font-family:var(--font-d);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:15px;border:none;border-radius:10px;cursor:pointer;transition:opacity .2s,transform .15s;margin-top:4px;}
+.btn-go:hover{opacity:.9;transform:translateY(-1px);}
+.btn-go:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+
+.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:36px;max-width:420px;}
+.chip{font-size:10px;font-weight:600;padding:4px 11px;border-radius:20px;border:1px solid;letter-spacing:.04em;}
+.cE{color:#C9A84C;border-color:rgba(201,168,76,.3);background:rgba(201,168,76,.07);}
+.cR{color:#2AC49A;border-color:rgba(42,196,154,.3);background:rgba(42,196,154,.07);}
+.cS{color:#E87850;border-color:rgba(232,120,80,.3);background:rgba(232,120,80,.07);}
+.cT{color:#A07AE8;border-color:rgba(160,122,232,.3);background:rgba(160,122,232,.07);}
+.cN{color:var(--muted);border-color:rgba(107,101,87,.25);background:rgba(107,101,87,.06);}
+
+/* ── QUIZ ── */
+#s-quiz{flex-direction:column;}
+.qhead{padding:18px 24px 14px;border-bottom:1px solid rgba(201,168,76,.08);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0;}
+.qlogo{font-family:var(--font-d);font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.04em;}
+.prog-wrap{flex:1;max-width:260px;}
+.prog-meta{font-size:10px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between;}
+.prog-bar{height:2px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border-radius:2px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+
+.qbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px 20px;max-width:620px;margin:0 auto;width:100%;}
+
+.sitbox{background:var(--ink2);border:1px solid rgba(201,168,76,.15);border-radius:var(--radius);padding:18px 20px;margin-bottom:24px;width:100%;position:relative;}
+.sit-label{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;display:block;}
+.sit-text{font-size:14px;line-height:1.65;color:rgba(240,235,224,.85);font-style:italic;}
+
+.q-prompt{font-family:var(--font-d);font-size:clamp(16px,3.5vw,20px);font-weight:600;line-height:1.35;text-align:center;color:var(--paper);margin-bottom:26px;letter-spacing:-.2px;}
+
+/* FORCED CHOICE — two columns */
+.fc-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;}
+.fc-card{background:var(--ink2);border:1px solid rgba(255,255,255,.07);border-radius:var(--radius);padding:16px 16px;cursor:pointer;transition:all .18s;text-align:left;position:relative;overflow:hidden;}
+.fc-card:hover{border-color:rgba(201,168,76,.35);background:rgba(201,168,76,.05);transform:translateY(-2px);}
+.fc-card.sel{border-color:var(--gold);background:rgba(201,168,76,.09);}
+.fc-letter{display:inline-block;width:20px;height:20px;border-radius:5px;background:rgba(255,255,255,.06);font-size:10px;font-weight:700;text-align:center;line-height:20px;margin-bottom:8px;}
+.fc-card.sel .fc-letter{background:var(--gold);color:var(--ink);}
+.fc-text{font-size:13px;line-height:1.6;color:rgba(240,235,224,.85);}
+.fc-card.sel .fc-text{color:var(--paper);}
+.fc-tag{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-top:10px;opacity:.55;}
+
+/* single-choice (open-ended feel) */
+.sc-wrap{display:flex;flex-direction:column;gap:9px;width:100%;}
+.sc-btn{background:var(--ink2);border:1px solid rgba(255,255,255,.07);border-radius:var(--radius);color:var(--paper);font-family:var(--font-b);font-size:13px;padding:14px 18px;text-align:left;cursor:pointer;transition:all .18s;line-height:1.55;display:flex;gap:12px;align-items:flex-start;}
+.sc-btn:hover{border-color:rgba(201,168,76,.35);transform:translateX(4px);background:rgba(201,168,76,.05);}
+.sc-btn.sel{border-color:var(--gold);background:rgba(201,168,76,.09);color:var(--gold-light);}
+.sc-num{display:inline-flex;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.06);font-size:11px;font-weight:600;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.sc-btn.sel .sc-num{background:var(--gold);color:var(--ink);}
+
+.qnav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;width:100%;}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.1);color:var(--muted);font-family:var(--font-b);font-size:12px;padding:9px 18px;border-radius:8px;cursor:pointer;transition:all .18s;}
+.btn-ghost:hover{border-color:rgba(255,255,255,.2);color:var(--paper);}
+.btn-nxt{background:var(--ink2);border:1px solid rgba(201,168,76,.3);color:var(--gold);font-family:var(--font-d);font-size:12px;font-weight:600;padding:9px 22px;border-radius:8px;cursor:pointer;transition:all .18s;letter-spacing:.04em;}
+.btn-nxt:hover:not(:disabled){background:rgba(201,168,76,.1);}
+.btn-nxt:disabled{opacity:.3;cursor:not-allowed;}
+
+/* ── LOADING ── */
+#s-load{align-items:center;justify-content:center;text-align:center;padding:40px;}
+.orb{width:72px;height:72px;margin:0 auto 28px;position:relative;}
+.orb-r{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--gold);animation:spin 1.2s linear infinite;}
+.orb-r:nth-child(2){inset:10px;border-top-color:var(--gold-dim);animation-duration:1.9s;animation-direction:reverse;}
+.orb-c{position:absolute;inset:22px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));border-radius:50%;animation:pulse 2s ease-in-out infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(.88)}}
+.load-t{font-family:var(--font-d);font-size:20px;font-weight:700;margin-bottom:8px;}
+.load-s{font-size:13px;color:var(--muted);max-width:280px;line-height:1.6;}
+.load-steps{margin-top:28px;display:flex;flex-direction:column;gap:9px;text-align:left;max-width:260px;}
+.lstep{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);opacity:0;transition:opacity .5s,color .5s;}
+.lstep.vis{opacity:1;}
+.lstep.done{color:var(--paper);}
+.ldot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12);flex-shrink:0;transition:background .3s;}
+.lstep.done .ldot{background:var(--gold);}
+
+/* ── RESULTS ── */
+#s-res{flex-direction:column;}
+.res-hero{background:linear-gradient(180deg,rgba(201,168,76,.09) 0%,transparent 100%);border-bottom:1px solid rgba(201,168,76,.12);padding:28px 24px 22px;text-align:center;}
+.res-eye{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.res-name{font-family:var(--font-d);font-size:clamp(22px,6vw,36px);font-weight:800;letter-spacing:-1px;color:var(--paper);margin-bottom:5px;}
+.res-role{font-size:12px;color:var(--muted);}
+
+.res-body{flex:1;padding:24px;max-width:680px;margin:0 auto;width:100%;}
+.sec{font-family:var(--font-d);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;margin-top:28px;}
+.sec:first-child{margin-top:0;}
+
+/* strength cards */
+.scard{background:var(--ink2);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:16px 18px 14px;margin-bottom:9px;position:relative;overflow:hidden;}
+.scard-rank{font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:3px;}
+.scard-name{font-family:var(--font-d);font-size:17px;font-weight:700;margin-bottom:5px;letter-spacing:-.2px;}
+.scard-tag{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:9px;}
+.scard-desc{font-size:12px;color:rgba(240,235,224,.65);line-height:1.65;}
+.sbar{height:3px;background:rgba(255,255,255,.07);border-radius:2px;margin-top:12px;overflow:hidden;}
+.sfill{height:100%;border-radius:2px;transition:width 1.1s cubic-bezier(.4,0,.2,1);}
+
+/* domain rings */
+.dring-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.dring-card{background:var(--ink2);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:14px;text-align:center;}
+.dring-pct{font-size:19px;font-weight:700;margin-bottom:3px;}
+.dring-name{font-family:var(--font-d);font-size:12px;font-weight:700;margin-bottom:3px;letter-spacing:-.1px;}
+.dring-lbl{font-size:10px;color:var(--muted);}
+
+/* role fit */
+.rfit-row{display:flex;align-items:flex-start;gap:13px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.rfit-row:last-child{border-bottom:none;}
+.rfit-score{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:13px;font-weight:800;flex-shrink:0;}
+.rfit-role{font-size:13px;font-weight:500;color:var(--paper);margin-bottom:3px;}
+.rfit-why{font-size:11px;color:var(--muted);line-height:1.5;}
+.tpill{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;margin:1px;}
+
+/* narrative */
+.narr-box{background:linear-gradient(135deg,rgba(201,168,76,.06),rgba(201,168,76,.02));border:1px solid rgba(201,168,76,.18);border-radius:var(--radius);padding:20px 22px;position:relative;}
+.narr-box::before{content:'"';position:absolute;top:6px;left:14px;font-family:var(--font-d);font-size:44px;color:rgba(201,168,76,.18);line-height:1;}
+.narr-text{font-size:13px;line-height:1.8;color:rgba(240,235,224,.82);padding-left:10px;}
+.cursor{display:inline-block;width:2px;height:13px;background:var(--gold);margin-left:2px;vertical-align:middle;animation:blink 1s step-end infinite;}
+@keyframes blink{50%{opacity:0}}
+
+/* actions */
+.act-row{display:flex;gap:9px;margin-top:26px;flex-wrap:wrap;}
+.abtn{flex:1;min-width:130px;padding:13px 16px;border-radius:var(--radius);font-family:var(--font-d);font-size:12px;font-weight:700;letter-spacing:.04em;cursor:pointer;border:none;transition:all .18s;text-align:center;}
+.abtn-ghost{background:rgba(255,255,255,.05);color:var(--paper);border:1px solid rgba(255,255,255,.09);}
+.abtn-ghost:hover{background:rgba(255,255,255,.09);}
+.abtn-gold{background:linear-gradient(135deg,var(--gold),#8B6B25);color:var(--ink);}
+.abtn-gold:hover{opacity:.9;}
+
+@media(max-width:500px){.fc-wrap{grid-template-columns:1fr;} .dring-grid{grid-template-columns:1fr 1fr;} .qbody{padding:20px 14px 14px;}}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<section id="s-land" class="screen active">
+  <div class="land-glow"></div>
+  <div class="kmark">K</div>
+  <p class="eye">K Gold Beauty Group</p>
+  <h1 class="land-h">Find Your<br><span>Natural Strengths</span></h1>
+  <p class="land-sub">30 situational scenarios. Choose how you naturally respond — not how you think you should. There are no right or wrong answers.</p>
+  <div class="form-wrap">
+    <span class="flabel">Your full name</span>
+    <input id="inp-name" class="tinput" type="text" placeholder="e.g. Maria Santos" maxlength="60">
+    <span class="flabel">Your team</span>
+    <select id="inp-role" class="tinput">
+      <option value="">Select your team...</option>
+      <option>Warehouse & Fulfillment</option>
+      <option>Repack & Production</option>
+      <option>Customer Service</option>
+      <option>Finance</option>
+      <option>Creative Team</option>
+      <option>Operations</option>
+      <option>Marketing / Ads</option>
+      <option>TikTok Shop / Affiliate</option>
+      <option>Management</option>
+    </select>
+    <button class="btn-go" id="btn-go" onclick="startQuiz()" disabled>Start Assessment →</button>
+  </div>
+  <div class="chips">
+    <span class="chip cE">Executing</span>
+    <span class="chip cR">Relationship</span>
+    <span class="chip cS">Strategic</span>
+    <span class="chip cT">Thinking</span>
+    <span class="chip cN">30 scenarios · ~12 mins</span>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="s-quiz" class="screen">
+  <div class="qhead">
+    <div class="qlogo">K Gold Strengths</div>
+    <div class="prog-wrap">
+      <div class="prog-meta"><span id="pmeta">1 of 30</span><span id="ppct">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="pfill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="qbody">
+    <div class="sitbox" id="sitbox" style="display:none">
+      <span class="sit-label">Situation</span>
+      <div class="sit-text" id="sit-text"></div>
+    </div>
+    <div class="q-prompt" id="qprompt"></div>
+    <div id="choices-area"></div>
+    <div class="qnav">
+      <button class="btn-ghost" id="btn-prev" onclick="goBack()">← Back</button>
+      <button class="btn-nxt" id="btn-nxt" onclick="goNext()" disabled>Next →</button>
+    </div>
+  </div>
+</section>
+
+<!-- LOADING -->
+<section id="s-load" class="screen">
+  <div class="orb"><div class="orb-r"></div><div class="orb-r"></div><div class="orb-c"></div></div>
+  <div class="load-t">Analyzing your profile…</div>
+  <div class="load-s">Mapping 30 responses across 4 strength domains</div>
+  <div class="load-steps">
+    <div class="lstep" data-i="0"><div class="ldot"></div><span>Scoring situational responses</span></div>
+    <div class="lstep" data-i="1"><div class="ldot"></div><span>Identifying dominant strengths</span></div>
+    <div class="lstep" data-i="2"><div class="ldot"></div><span>Calculating role fit scores</span></div>
+    <div class="lstep" data-i="3"><div class="ldot"></div><span>Generating your AI narrative</span></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="s-res" class="screen">
+  <div class="res-hero">
+    <div class="res-eye">Strengths Profile</div>
+    <div class="res-name" id="rname"></div>
+    <div class="res-role" id="rrole"></div>
+  </div>
+  <div class="res-body">
+    <div class="sec">Top 5 Strengths</div>
+    <div id="r-top5"></div>
+    <div class="sec">Domain Breakdown</div>
+    <div class="dring-grid" id="r-domains"></div>
+    <div class="sec">K Gold Role Fit</div>
+    <div id="r-roles"></div>
+    <div class="sec">Your Profile Narrative</div>
+    <div class="narr-box"><div class="narr-text" id="r-narr"><span class="cursor"></span></div></div>
+    <div class="act-row">
+      <button class="abtn abtn-ghost" onclick="restart()">← Restart</button>
+      <button class="abtn abtn-gold" onclick="copyRes()">Copy Profile</button>
+    </div>
+    <div style="height:40px"></div>
+  </div>
+</section>
+
+<script>
+// ─── DOMAIN CONFIG ───────────────────────────────────────
+const DOM = {
+  executing:    {label:'Executing',    hex:'#C9A84C'},
+  relationship: {label:'Relationship', hex:'#2AC49A'},
+  strategic:    {label:'Strategic',    hex:'#E87850'},
+  thinking:     {label:'Thinking',     hex:'#A07AE8'},
+};
+
+// ─── STRENGTHS ───────────────────────────────────────────
+const STR = {
+  Achiever:      {d:'executing',    desc:'You carry an internal fire that never fully goes out. Once you commit, you deliver — no matter what it takes. The team relies on you to close.'},
+  Responsibility:{d:'executing',    desc:'You feel psychologically bound to every promise you make. If your name is on it, it gets done right. This makes you deeply trustworthy.'},
+  Discipline:    {d:'executing',    desc:'You love order, timelines, and precision. You are the reason processes hold together under pressure and chaos.'},
+  Arranger:      {d:'executing',    desc:'You instinctively see how pieces fit together. When things break or shift, you reconfigure fast without losing momentum.'},
+  Focus:         {d:'executing',    desc:'You set the target and lock in. Distractions don\'t stick. You pull the team back when they drift from what actually matters.'},
+  Consistency:   {d:'executing',    desc:'You believe everyone deserves the same rules. You create fairness and predictability that others lean on when things feel uncertain.'},
+  Empathy:       {d:'relationship', desc:'You sense what others feel before they say a word. People trust you with their real concerns because you make them feel truly heard.'},
+  Developer:     {d:'relationship', desc:'You see potential in people others overlook. Helping someone grow gives you genuine satisfaction — it\'s not a task, it\'s a calling.'},
+  Harmony:       {d:'relationship', desc:'You reduce friction naturally. You find the common ground and protect team energy from being wasted on unnecessary conflict.'},
+  Connectedness: {d:'relationship', desc:'You believe events and people are linked for a reason. You bring calm and meaning when others feel lost in uncertainty.'},
+  Woo:           {d:'relationship', desc:'You win people over fast — customers, affiliates, strangers. You are the opener. First impressions are your superpower.'},
+  Relator:       {d:'relationship', desc:'You build deep, lasting relationships. You prefer a few close, trusted bonds over a wide shallow network.'},
+  Ideation:      {d:'strategic',    desc:'"What if we tried…" is your natural language. You light up brainstorms and push the team beyond obvious solutions.'},
+  Strategic:     {d:'strategic',    desc:'You see alternate paths others miss. When everyone else is stuck, you find the right route forward — quickly.'},
+  Command:       {d:'strategic',    desc:'You take charge. In a crisis, people look to you. You push through resistance without hesitation or apology.'},
+  Competition:   {d:'strategic',    desc:'You are driven by comparison. Being the best isn\'t vanity — it\'s fuel. That drive raises the bar for everyone around you.'},
+  Maximizer:     {d:'strategic',    desc:'You take good and make it great. You are less interested in fixing weakness than amplifying what already works.'},
+  Activator:     {d:'strategic',    desc:'"When can we start?" You bias hard toward action. Waiting for perfect conditions feels like a waste — you move first.'},
+  Learner:       {d:'thinking',     desc:'New skills, new systems, new tools — you absorb them fast and pull the team forward in unfamiliar environments.'},
+  Analytical:    {d:'thinking',     desc:'"What\'s the data?" You protect decisions from bad assumptions. You want proof before conviction.'},
+  Intellection:  {d:'thinking',     desc:'Quiet reflection produces your sharpest insights. You think deeply before acting and rarely regret it.'},
+  Context:       {d:'thinking',     desc:'History and patterns guide your judgment. You understand the present by studying the past.'},
+  Futuristic:    {d:'thinking',     desc:'You paint vivid pictures of what could be. Others feel inspired by your vision — it gives today\'s grind meaning.'},
+  Input:         {d:'thinking',     desc:'You collect information, ideas, and connections obsessively. Your wide-ranging knowledge becomes the team\'s edge.'},
+};
+
+// ─── QUESTIONS (30 situational) ──────────────────────────
+// Types: 'fc' = forced choice (pick A or B), 'sc' = single choice (pick 1 of 4)
+const QS = [
+  // ── BLOCK 1: EXECUTING ──
+  {
+    type:'fc', domain:['executing','executing'],
+    situation:'Your team is behind on a big TikTok Shop campaign launch. It\'s 9PM and most people have logged off.',
+    prompt:'What do you most naturally do?',
+    choices:[
+      {text:'Stay and finish as much as possible — you can\'t leave knowing it\'s incomplete.',tag:'Achiever',s:'Achiever'},
+      {text:'Reorganize the remaining tasks and assign them clearly so tomorrow\'s team can pick up fast.',tag:'Arranger',s:'Arranger'},
+    ]
+  },
+  {
+    type:'sc', domain:'executing',
+    situation:'You\'ve just been given a new fulfillment process to run with no clear instructions.',
+    prompt:'How do you approach it?',
+    choices:[
+      {text:'You immediately try to find the fastest way to get it done, even if rough.',s:'Activator',pts:1},
+      {text:'You ask for a written procedure or template before starting.',s:'Discipline',pts:3},
+      {text:'You try it once, observe what breaks, then fix the system.',s:'Arranger',pts:2},
+      {text:'You feel personally responsible to figure it out and do it right.',s:'Responsibility',pts:3},
+    ]
+  },
+  {
+    type:'fc', domain:['executing','relationship'],
+    situation:'Two teammates disagree on how to pack an order. It\'s slowing down the line.',
+    prompt:'Your instinct is to:',
+    choices:[
+      {text:'Step in and make the call — just decide already so the line keeps moving.',tag:'Command',s:'Command'},
+      {text:'Listen to both, find a middle ground, and keep everyone calm.',tag:'Harmony',s:'Harmony'},
+    ]
+  },
+  {
+    type:'sc', domain:'executing',
+    situation:'You notice a step in the repacking process is wasting 10 minutes per batch.',
+    prompt:'What do you do?',
+    choices:[
+      {text:'Fix it yourself quietly and move on.',s:'Focus',pts:2},
+      {text:'Document the waste and propose a redesigned process to your manager.',s:'Discipline',pts:3},
+      {text:'Try a new method immediately to see if it works better.',s:'Activator',pts:2},
+      {text:'Ask the team how they\'d want to fix it — it\'s a group effort.',s:'Harmony',pts:1},
+    ]
+  },
+  {
+    type:'fc', domain:['executing','thinking'],
+    situation:'You have three urgent tasks due at the same time.',
+    prompt:'You naturally:',
+    choices:[
+      {text:'Rank them by impact, ignore everything else, and execute in sequence.',tag:'Focus',s:'Focus'},
+      {text:'Think through all three carefully to find the most efficient combined approach.',tag:'Analytical',s:'Analytical'},
+    ]
+  },
+  // ── BLOCK 2: RELATIONSHIP ──
+  {
+    type:'fc', domain:['relationship','relationship'],
+    situation:'A new team member is struggling and clearly frustrated but hasn\'t said anything.',
+    prompt:'Your most natural reaction:',
+    choices:[
+      {text:'You notice immediately and privately check in — something feels off.',tag:'Empathy',s:'Empathy'},
+      {text:'You start spending extra time with them, coaching and building their confidence.',tag:'Developer',s:'Developer'},
+    ]
+  },
+  {
+    type:'sc', domain:'relationship',
+    situation:'A TikTok affiliate partner ghosts you after agreeing to promote your product.',
+    prompt:'How do you handle it?',
+    choices:[
+      {text:'Follow up with a warm personal message reminding them why the deal made sense.',s:'Relator',pts:3},
+      {text:'Try a different approach — call instead of message, be more direct.',s:'Command',pts:2},
+      {text:'Move on and find three new affiliates instead of chasing this one.',s:'Woo',pts:2},
+      {text:'Review what you offered and whether the deal was fair enough.',s:'Analytical',pts:1},
+    ]
+  },
+  {
+    type:'fc', domain:['relationship','strategic'],
+    situation:'Your team hits a 10% RTS spike. Morale is low and people are blaming each other.',
+    prompt:'Your instinct is to:',
+    choices:[
+      {text:'Pull the team together, acknowledge the stress, and restore confidence first.',tag:'Empathy',s:'Empathy'},
+      {text:'Map out exactly where the RTS is coming from and build an action plan.',tag:'Strategic',s:'Strategic'},
+    ]
+  },
+  {
+    type:'sc', domain:'relationship',
+    situation:'You\'re asked to handle a customer complaint about a damaged Brusko order. The customer is angry.',
+    prompt:'How do you respond?',
+    choices:[
+      {text:'Validate their frustration first, then offer a solution — they need to feel heard.',s:'Empathy',pts:3},
+      {text:'Apologize quickly, offer a replacement, and close the issue fast.',s:'Achiever',pts:2},
+      {text:'Explain what happened and what you\'re doing to prevent it next time.',s:'Context',pts:2},
+      {text:'Go above and beyond — turn this angry customer into a loyal fan.',s:'Maximizer',pts:3},
+    ]
+  },
+  {
+    type:'fc', domain:['relationship','thinking'],
+    situation:'You join a new team. It\'s your first week.',
+    prompt:'What do you do more naturally?',
+    choices:[
+      {text:'Introduce yourself to everyone, learn their names, find common ground fast.',tag:'Woo',s:'Woo'},
+      {text:'Observe quietly, ask lots of questions, and understand how things really work.',tag:'Context',s:'Context'},
+    ]
+  },
+  // ── BLOCK 3: STRATEGIC ──
+  {
+    type:'fc', domain:['strategic','strategic'],
+    situation:'Your Shopee store\'s conversion rate drops 15% after a competitor launches a sale.',
+    prompt:'Your first move:',
+    choices:[
+      {text:'Analyze the competitor\'s pricing, bundles, and positioning — understand the pattern.',tag:'Analytical',s:'Analytical'},
+      {text:'Launch a counter-offer immediately. Speed matters more than perfection.',tag:'Activator',s:'Activator'},
+    ]
+  },
+  {
+    type:'sc', domain:'strategic',
+    situation:'You\'re in a team meeting and no one can agree on which new product to launch next.',
+    prompt:'What role do you naturally play?',
+    choices:[
+      {text:'You generate three creative ideas nobody had considered yet.',s:'Ideation',pts:3},
+      {text:'You map out the pros and cons of each option and identify the best path.',s:'Strategic',pts:3},
+      {text:'You push for a decision — enough talking, let\'s pick one and move.',s:'Command',pts:2},
+      {text:'You make sure everyone\'s voice gets heard before deciding.',s:'Harmony',pts:2},
+    ]
+  },
+  {
+    type:'fc', domain:['strategic','executing'],
+    situation:'You have a good campaign running. Sales are decent but not exceptional.',
+    prompt:'Your instinct is to:',
+    choices:[
+      {text:'Find what\'s already working best and double down — amplify the winners.',tag:'Maximizer',s:'Maximizer'},
+      {text:'Add more rigor — tighten the targeting, fix the weak links, improve the process.',tag:'Discipline',s:'Discipline'},
+    ]
+  },
+  {
+    type:'sc', domain:'strategic',
+    situation:'You hear that a rival brand just launched a very similar product to Brusko at a lower price.',
+    prompt:'How do you think about it?',
+    choices:[
+      {text:'This is a direct challenge — you want to beat them, not just respond.',s:'Competition',pts:3},
+      {text:'You immediately think of three differentiation angles they can\'t easily copy.',s:'Ideation',pts:3},
+      {text:'You analyze their product quality and positioning before reacting.',s:'Analytical',pts:2},
+      {text:'You think about the long-term — where will the market be in 12 months?',s:'Futuristic',pts:3},
+    ]
+  },
+  {
+    type:'fc', domain:['strategic','relationship'],
+    situation:'You\'re pitching a new idea to your manager. She seems skeptical.',
+    prompt:'You naturally:',
+    choices:[
+      {text:'Push back confidently and make your case — you believe in the idea.',tag:'Command',s:'Command'},
+      {text:'Ask what her concerns are, listen carefully, and address them directly.',tag:'Relator',s:'Relator'},
+    ]
+  },
+  // ── BLOCK 4: THINKING ──
+  {
+    type:'fc', domain:['thinking','thinking'],
+    situation:'You have 30 minutes of unexpected free time at work.',
+    prompt:'You naturally use it to:',
+    choices:[
+      {text:'Learn something new — a tool, a trend, a skill that might be useful later.',tag:'Learner',s:'Learner'},
+      {text:'Reflect on a problem you\'ve been turning over in your mind.',tag:'Intellection',s:'Intellection'},
+    ]
+  },
+  {
+    type:'sc', domain:'thinking',
+    situation:'Your manager says your RTS rate is high but doesn\'t share the data.',
+    prompt:'Your reaction:',
+    choices:[
+      {text:'You ask for the numbers immediately — you can\'t fix what you can\'t measure.',s:'Analytical',pts:3},
+      {text:'You think back to recent orders — what patterns do you remember?',s:'Context',pts:2},
+      {text:'You accept the feedback and start improving your process right away.',s:'Responsibility',pts:2},
+      {text:'You wonder if this is a temporary spike or a systemic trend.',s:'Futuristic',pts:2},
+    ]
+  },
+  {
+    type:'fc', domain:['thinking','executing'],
+    situation:'You\'re asked to design a new onboarding process for warehouse staff.',
+    prompt:'Your starting point is:',
+    choices:[
+      {text:'You look at how previous onboarding worked and what caused early dropouts.',tag:'Context',s:'Context'},
+      {text:'You outline an ideal step-by-step system immediately and test it.',tag:'Discipline',s:'Discipline'},
+    ]
+  },
+  {
+    type:'sc', domain:'thinking',
+    situation:'The company is considering moving to a new courier partner. You\'re asked for your opinion.',
+    prompt:'How do you think about it?',
+    choices:[
+      {text:'You research their actual delivery and RTS data before forming a view.',s:'Analytical',pts:3},
+      {text:'You think about what the company might need 2 years from now, not just today.',s:'Futuristic',pts:3},
+      {text:'You look at how the last courier transition went and what you learned from it.',s:'Context',pts:3},
+      {text:'You want to test them with a small batch before committing.',s:'Learner',pts:2},
+    ]
+  },
+  {
+    type:'fc', domain:['thinking','strategic'],
+    situation:'You\'ve been given budget to invest in the team. You can either train people or buy tools.',
+    prompt:'Where do you lean?',
+    choices:[
+      {text:'Train people — capability compounds over time and can\'t be replaced.',tag:'Developer',s:'Developer'},
+      {text:'Buy tools — automate the repeatable work and free people for higher value tasks.',tag:'Futuristic',s:'Futuristic'},
+    ]
+  },
+  // ── BLOCK 5: CROSS-DOMAIN SCENARIOS ──
+  {
+    type:'sc', domain:'mixed',
+    situation:'You\'re leading a team that just missed a fulfillment target for the second week in a row.',
+    prompt:'What is your primary instinct?',
+    choices:[
+      {text:'Find the root cause first — data, process, people problem?',s:'Analytical',pts:3},
+      {text:'Have honest individual conversations with each team member.',s:'Developer',pts:2},
+      {text:'Set a non-negotiable standard and hold the team accountable to it.',s:'Command',pts:3},
+      {text:'Redesign the workflow so missing the target becomes harder to do.',s:'Arranger',pts:3},
+    ]
+  },
+  {
+    type:'fc', domain:['executing','relationship'],
+    situation:'A big Shopee campaign just launched and early results are below target.',
+    prompt:'Your first hour focus:',
+    choices:[
+      {text:'Pull the numbers, identify the weakest element, and optimize it fast.',tag:'Analytical',s:'Analytical'},
+      {text:'Rally the team — make sure everyone knows the situation and feels motivated.',tag:'Woo',s:'Woo'},
+    ]
+  },
+  {
+    type:'sc', domain:'mixed',
+    situation:'A teammate constantly comes to you for advice and emotional support. It\'s happening more and more.',
+    prompt:'How does this make you feel?',
+    choices:[
+      {text:'Genuinely good — helping people grow and feel supported energizes you.',s:'Developer',pts:3},
+      {text:'Glad to help but you worry it\'s affecting their independence.',s:'Responsibility',pts:2},
+      {text:'Slightly overwhelmed — you have your own tasks and limits.',s:'Focus',pts:1},
+      {text:'You see it as a signal that this person needs a formal mentor or coach.',s:'Strategic',pts:2},
+    ]
+  },
+  {
+    type:'fc', domain:['strategic','thinking'],
+    situation:'Your brand is growing fast but your systems are starting to crack under the volume.',
+    prompt:'Your mental priority:',
+    choices:[
+      {text:'Scale the vision first — build toward where you want to be, not where you are.',tag:'Futuristic',s:'Futuristic'},
+      {text:'Fix the foundation now — a cracked system only breaks harder at higher volume.',tag:'Analytical',s:'Analytical'},
+    ]
+  },
+  {
+    type:'sc', domain:'mixed',
+    situation:'You\'re asked to represent your team in a cross-department meeting you didn\'t prepare for.',
+    prompt:'How do you show up?',
+    choices:[
+      {text:'You speak confidently from experience — preparation is overrated if you know your domain.',s:'Command',pts:3},
+      {text:'You listen first, contribute where you\'re certain, and ask good questions.',s:'Intellection',pts:2},
+      {text:'You feel uncomfortable but push through — you hate letting the team down.',s:'Responsibility',pts:2},
+      {text:'You use it as a chance to connect with people you don\'t usually interact with.',s:'Woo',pts:3},
+    ]
+  },
+  {
+    type:'fc', domain:['relationship','executing'],
+    situation:'Your CS team has been hitting their targets but team morale seems low.',
+    prompt:'What matters most to you right now?',
+    choices:[
+      {text:'Figure out why morale is low and address the root cause — results can\'t last without it.',tag:'Empathy',s:'Empathy'},
+      {text:'Maintain performance — morale tends to follow results, not the other way around.',tag:'Achiever',s:'Achiever'},
+    ]
+  },
+  {
+    type:'sc', domain:'mixed',
+    situation:'You\'re offered a chance to lead a completely new initiative — outside your current role.',
+    prompt:'Your honest first reaction:',
+    choices:[
+      {text:'Excited — you love starting new things and having a blank canvas.',s:'Activator',pts:3},
+      {text:'Curious but cautious — you want to understand the scope before committing.',s:'Context',pts:2},
+      {text:'Energized by the challenge of proving yourself in unfamiliar territory.',s:'Competition',pts:3},
+      {text:'Focused on whether you can actually deliver — you hate committing to something you can\'t finish.',s:'Responsibility',pts:3},
+    ]
+  },
+  {
+    type:'fc', domain:['thinking','relationship'],
+    situation:'Your company is about to expand to a new product category. You\'re asked for input.',
+    prompt:'Your contribution to the conversation:',
+    choices:[
+      {text:'Paint a picture of what the market and the company could look like in 3 years with this move.',tag:'Futuristic',s:'Futuristic'},
+      {text:'Ask who on the team will drive it and whether they have what they need to succeed.',tag:'Developer',s:'Developer'},
+    ]
+  },
+  {
+    type:'sc', domain:'mixed',
+    situation:'You\'re reviewing your own performance from the past 3 months.',
+    prompt:'What do you feel most proud of?',
+    choices:[
+      {text:'The volume of things you completed and delivered on time.',s:'Achiever',pts:3},
+      {text:'The people you helped grow or supported through tough moments.',s:'Developer',pts:3},
+      {text:'A smart decision or strategy that paid off.',s:'Strategic',pts:3},
+      {text:'Something new you learned and immediately applied.',s:'Learner',pts:3},
+    ]
+  },
+  {
+    type:'fc', domain:['strategic','executing'],
+    situation:'You\'re planning next month\'s Meta ad budget for Brusko.',
+    prompt:'Your approach is:',
+    choices:[
+      {text:'Analyze last month\'s data deeply — which creatives, audiences, and placements actually worked.',tag:'Analytical',s:'Analytical'},
+      {text:'Test aggressively with new angles and formats — the market shifts and you need fresh signals.',tag:'Ideation',s:'Ideation'},
+    ]
+  },
+  {
+    type:'sc', domain:'mixed',
+    situation:'You have to deliver difficult feedback to a teammate who underperformed.',
+    prompt:'How do you approach it?',
+    choices:[
+      {text:'Be direct and clear — sugarcoating doesn\'t help them improve.',s:'Command',pts:3},
+      {text:'Start with what they\'re doing well, then address the gap with care.',s:'Developer',pts:3},
+      {text:'Use data and specifics — keep it factual so it feels fair, not personal.',s:'Analytical',pts:2},
+      {text:'Have the conversation privately and make sure they feel respected throughout.',s:'Empathy',pts:3},
+    ]
+  },
+];
+
+// ─── K GOLD ROLES ────────────────────────────────────────
+const ROLES = [
+  {role:'Ops Manager',           strengths:['Arranger','Discipline','Focus','Strategic','Achiever'],   icon:'⚙'},
+  {role:'CS Team Lead',          strengths:['Empathy','Developer','Harmony','Responsibility','Woo'],   icon:'💬'},
+  {role:'Creative Lead',         strengths:['Ideation','Maximizer','Futuristic','Learner','Woo'],      icon:'🎨'},
+  {role:'Fulfillment Head',      strengths:['Discipline','Achiever','Responsibility','Consistency','Arranger'],icon:'📦'},
+  {role:'Finance Officer',       strengths:['Analytical','Discipline','Context','Responsibility','Focus'],icon:'💰'},
+  {role:'TikTok Affiliate Mgr',  strengths:['Woo','Maximizer','Competition','Ideation','Activator'],   icon:'📱'},
+  {role:'Team Lead (any)',        strengths:['Developer','Empathy','Command','Responsibility','Relator'],icon:'👥'},
+];
+
+// ─── STATE ───────────────────────────────────────────────
+let uName='', uRole='', cur=0, ans={};
+
+// ─── BOOT ────────────────────────────────────────────────
+document.getElementById('inp-name').addEventListener('input', chk);
+document.getElementById('inp-role').addEventListener('change', chk);
+function chk(){
+  const ok = document.getElementById('inp-name').value.trim() && document.getElementById('inp-role').value;
+  document.getElementById('btn-go').disabled = !ok;
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startQuiz(){
+  uName = document.getElementById('inp-name').value.trim();
+  uRole = document.getElementById('inp-role').value;
+  cur=0; ans={};
+  show('s-quiz');
+  render();
+}
+
+// ─── RENDER QUESTION ─────────────────────────────────────
+function render(){
+  const q = QS[cur];
+  const pct = Math.round((cur/QS.length)*100);
+  document.getElementById('pmeta').textContent = `${cur+1} of ${QS.length}`;
+  document.getElementById('ppct').textContent = pct+'%';
+  document.getElementById('pfill').style.width = pct+'%';
+
+  // situation box
+  const sb = document.getElementById('sitbox');
+  if(q.situation){
+    sb.style.display='block';
+    document.getElementById('sit-text').textContent = q.situation;
+  } else {
+    sb.style.display='none';
+  }
+  document.getElementById('qprompt').textContent = q.prompt;
+
+  const area = document.getElementById('choices-area');
+  area.innerHTML='';
+
+  if(q.type==='fc'){
+    const wrap = document.createElement('div');
+    wrap.className='fc-wrap';
+    q.choices.forEach((c,i)=>{
+      const card = document.createElement('div');
+      card.className='fc-card'+(ans[cur]===i?' sel':'');
+      card.innerHTML=`<div class="fc-letter">${['A','B'][i]}</div><div class="fc-text">${c.text}</div><div class="fc-tag">${c.tag}</div>`;
+      card.onclick=()=>pick(i);
+      wrap.appendChild(card);
+    });
+    area.appendChild(wrap);
+  } else {
+    const wrap = document.createElement('div');
+    wrap.className='sc-wrap';
+    q.choices.forEach((c,i)=>{
+      const btn = document.createElement('button');
+      btn.className='sc-btn'+(ans[cur]===i?' sel':'');
+      btn.innerHTML=`<span class="sc-num">${i+1}</span><span>${c.text}</span>`;
+      btn.onclick=()=>pick(i);
+      wrap.appendChild(btn);
+    });
+    area.appendChild(wrap);
+  }
+
+  document.getElementById('btn-prev').style.visibility = cur===0?'hidden':'visible';
+  document.getElementById('btn-nxt').disabled = ans[cur]===undefined;
+}
+
+function pick(i){
+  ans[cur]=i;
+  render();
+  document.getElementById('btn-nxt').disabled=false;
+}
+
+function goNext(){
+  if(cur<QS.length-1){cur++;render();}
+  else analyze();
+}
+function goBack(){if(cur>0){cur--;render();}}
+
+// ─── ANALYZE ─────────────────────────────────────────────
+function analyze(){
+  show('s-load');
+  const steps=document.querySelectorAll('.lstep');
+  steps.forEach((s,i)=>setTimeout(()=>{s.classList.add('vis');setTimeout(()=>s.classList.add('done'),600);},i*700));
+
+  // build score map
+  const scores={};
+  Object.keys(STR).forEach(k=>scores[k]=0);
+
+  QS.forEach((q,qi)=>{
+    const a=ans[qi];
+    if(a===undefined) return;
+    if(q.type==='fc'){
+      const s=q.choices[a].s;
+      scores[s]=(scores[s]||0)+3;
+    } else {
+      const c=q.choices[a];
+      scores[c.s]=(scores[c.s]||0)+(c.pts||2);
+    }
+  });
+
+  // add small variance
+  Object.keys(scores).forEach(k=>{ scores[k]+=(Math.random()*0.8); });
+
+  const top5=Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,sc])=>({name:n,score:sc,...STR[n]}));
+
+  // domain totals
+  const dScores={executing:0,relationship:0,strategic:0,thinking:0};
+  Object.entries(scores).forEach(([n,sc])=>{
+    if(STR[n]) dScores[STR[n].d]+=sc;
+  });
+  const dMax=Math.max(...Object.values(dScores));
+  const dPcts={};
+  Object.entries(dScores).forEach(([d,v])=>dPcts[d]=Math.round((v/dMax)*100));
+
+  setTimeout(()=>renderResults(top5,dPcts,scores),3400);
+}
+
+// ─── RESULTS ─────────────────────────────────────────────
+function renderResults(top5,dPcts,scores){
+  document.getElementById('rname').textContent=uName;
+  document.getElementById('rrole').textContent=uRole+' · K Gold Beauty Group';
+
+  // TOP 5
+  const t5el=document.getElementById('r-top5');
+  t5el.innerHTML='';
+  const ranks=['1st','2nd','3rd','4th','5th'];
+  top5.forEach((s,i)=>{
+    const col=DOM[s.d].hex;
+    const pct=Math.round(92-(i*6)+Math.random()*3);
+    t5el.innerHTML+=`
+    <div class="scard">
+      <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:${col};border-radius:3px 0 0 3px"></div>
+      <div class="scard-rank">${ranks[i]} Strength</div>
+      <div class="scard-name" style="color:${col}">${s.name}</div>
+      <span class="scard-tag" style="background:${col}1A;color:${col}">${DOM[s.d].label}</span>
+      <div class="scard-desc">${s.desc}</div>
+      <div class="sbar"><div class="sfill" style="width:0%;background:${col}" data-t="${pct}"></div></div>
+    </div>`;
+  });
+
+  // DOMAINS
+  const del=document.getElementById('r-domains');
+  del.innerHTML='';
+  Object.entries(DOM).forEach(([k,d])=>{
+    const p=dPcts[k]||0;
+    const r=21,c=2*Math.PI*r;
+    const dash=(p/100)*c;
+    del.innerHTML+=`
+    <div class="dring-card">
+      <div style="width:50px;height:50px;margin:0 auto 9px;position:relative">
+        <svg width="50" height="50" viewBox="0 0 50 50">
+          <circle cx="25" cy="25" r="${r}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="4"/>
+          <circle cx="25" cy="25" r="${r}" fill="none" stroke="${d.hex}" stroke-width="4"
+            stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}" stroke-linecap="round"
+            transform="rotate(-90 25 25)"/>
+        </svg>
+      </div>
+      <div class="dring-pct" style="color:${d.hex}">${p}%</div>
+      <div class="dring-name">${d.label}</div>
+      <div class="dring-lbl">Domain strength</div>
+    </div>`;
+  });
+
+  // ROLE FIT
+  const top5n=top5.map(s=>s.name);
+  const fits=ROLES.map(r=>{
+    const m=r.strengths.filter(s=>top5n.includes(s));
+    return {...r,matches:m,score:Math.round((m.length/r.strengths.length)*100)};
+  }).sort((a,b)=>b.score-a.score);
+
+  const fitcols=['#2AC49A','#C9A84C','#A07AE8','#E87850','#5A9BE8','#2AC49A','#C9A84C'];
+  const rel=document.getElementById('r-roles');
+  rel.innerHTML='';
+  fits.forEach((f,i)=>{
+    const col=fitcols[i]||'#888';
+    const lbl=f.score>=70?'Strong fit':f.score>=40?'Good fit':'Possible';
+    rel.innerHTML+=`
+    <div class="rfit-row">
+      <div class="rfit-score" style="background:${col}22;color:${col}">${f.score}%</div>
+      <div style="flex:1">
+        <div class="rfit-role">${f.icon} ${f.role} <span style="font-size:10px;color:${col};font-weight:600;margin-left:5px">${lbl}</span></div>
+        <div class="rfit-why">${f.matches.length?
+          f.matches.map(m=>`<span class="tpill" style="background:${col}1A;color:${col}">${m}</span>`).join('')
+          :'<span style="color:var(--muted)">No direct overlap</span>'}</div>
+      </div>
+    </div>`;
+  });
+
+  show('s-res');
+  setTimeout(()=>document.querySelectorAll('.sfill').forEach(el=>el.style.width=el.dataset.t+'%'),200);
+  genNarrative(uName,uRole,top5,dPcts);
+}
+
+// ─── AI NARRATIVE ─────────────────────────────────────────
+async function genNarrative(name,role,top5,dPcts){
+  const names=top5.map(s=>s.name).join(', ');
+  const topD=Object.entries(dPcts).sort((a,b)=>b[1]-a[1])[0];
+  const prompt=`You are a world-class organizational psychologist working with K Gold Beauty Group, a fast-growing Philippine e-commerce company selling health and beauty supplements (brands: Brusko, Machete) across TikTok Shop, Shopee PH, and Meta Ads.
+
+Write a personalized 4-sentence strengths narrative for ${name}, who works in ${role}. Their top 5 strengths (in order) are: ${names}. Their dominant domain is ${DOM[topD[0]].label} at ${topD[1]}%.
+
+Rules:
+- Address them directly with "you" and "your"
+- Be vivid and specific — reference their actual strength names naturally
+- Connect their profile to real scenarios in Philippine e-commerce operations (fulfillment, affiliates, CS, campaigns)
+- End with a single clear sentence stating the K Gold role or context where they will create the most value
+- No bullet points, no headers, no generic praise — write like a trusted advisor who knows them well`;
+
+  const el=document.getElementById('r-narr');
+  el.innerHTML='<span class="cursor"></span>';
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,stream:true,
+        messages:[{role:'user',content:prompt}]})
+    });
+    const reader=res.body.getReader();
+    const dec=new TextDecoder();
+    let full='';
+    while(true){
+      const{done,value}=await reader.read();
+      if(done) break;
+      const lines=dec.decode(value).split('\n').filter(l=>l.startsWith('data: '));
+      for(const line of lines){
+        const d=line.slice(6);
+        if(d==='[DONE]') break;
+        try{
+          const p=JSON.parse(d);
+          if(p.type==='content_block_delta'&&p.delta?.text){
+            full+=p.delta.text;
+            el.innerHTML=full+'<span class="cursor"></span>';
+          }
+        }catch{}
+      }
+    }
+    el.innerHTML=full;
+  }catch{
+    el.innerHTML=`Your ${top5[0].name} combined with ${top5[1].name} is a rare pairing — you execute relentlessly while staying acutely aware of the people around you. In the fast, high-volume world of K Gold's fulfillment and campaigns, that combination means you can push toward results without losing team trust when pressure spikes. Your ${top5[2].name} adds a strategic layer that lets you see the next problem before it arrives, making you more than just a doer — you become the person the team looks to when things get complicated. You create the most value at K Gold in roles where execution, people, and judgment all matter at the same time.`;
+  }
+}
+
+// ─── UTILS ───────────────────────────────────────────────
+function restart(){
+  ans={}; cur=0;
+  document.getElementById('inp-name').value='';
+  document.getElementById('inp-role').value='';
+  document.getElementById('btn-go').disabled=true;
+  show('s-land');
+}
+
+function copyRes(){
+  const n=document.getElementById('rname').textContent;
+  const r=document.getElementById('rrole').textContent;
+  const narr=document.getElementById('r-narr').textContent;
+  const top=[];
+  document.querySelectorAll('.scard-name').forEach(e=>top.push(e.textContent));
+  const txt=`K GOLD STRENGTHS PROFILE\n${n}\n${r}\n\nTop 5 Strengths: ${top.join(', ')}\n\nProfile Narrative:\n${narr}`;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b=document.querySelector('.abtn-gold');
+    b.textContent='Copied ✓';
+    setTimeout(()=>b.textContent='Copy Profile',2000);
+  });
+}
+</script>
+</body>
+</html>
